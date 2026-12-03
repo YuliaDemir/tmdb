@@ -2,7 +2,7 @@
 
 import { Modal, Login, Register } from "@components";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import styles from "./header.module.scss";
 import { cn } from "@/src/lib/utils";
@@ -14,6 +14,10 @@ export const Header = () => {
   const [openedModal, setOpenedModal] = useState<"register" | "login" | null>(
     null,
   );
+
+  const handleCloseModal = useCallback(() => {
+    setOpenedModal(null);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -73,7 +77,7 @@ export const Header = () => {
 
       <Modal
         open={!!openedModal}
-        onClose={() => setOpenedModal(null)}
+        onClose={handleCloseModal}
         title={openedModal === "login" ? "Log in" : "Register"}
       >
         {openedModal === "login" ? <Login /> : <Register />}

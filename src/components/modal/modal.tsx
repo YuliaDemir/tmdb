@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 
 import { ModalProps } from "@/src/types/props";
@@ -22,14 +22,36 @@ export function Modal({
 
     document.addEventListener("keydown", onKeyDown);
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
     };
   }, [open, onClose]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const body = document.body;
+
+    const prevOverflow = body.style.overflow;
+    const prevPadding = body.style.paddingRight;
+
+    const scrollbarWidth =
+      window.innerWidth -
+      document.documentElement.clientWidth;
+
+    const currentPadding =
+      parseFloat(getComputedStyle(body).paddingRight) || 0;
+
+    body.style.overflow = "hidden";
+
+    body.style.paddingRight =
+      `${currentPadding + scrollbarWidth}px`;
+
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPadding;
+    };
+  }, [open]);
 
   if (!open) return null;
 
